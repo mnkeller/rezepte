@@ -184,9 +184,20 @@ def zellen_mit_klassen(zeilen):
     return ergebnis
 
 
-def css_regeln(css):
-    """Liefert (selektor, {eigenschaft: wert}) für alle innersten Regeln."""
+MEDIA_BLOCK = r"@media([^{]*)\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}"
+
+
+def css_regeln(css, media=False):
+    """Liefert (selektor, {eigenschaft: wert}) für alle innersten Regeln.
+
+    Ohne `media` nur die Regeln außerhalb von @media (Grundlayout), mit
+    `media=True` nur die Regeln innerhalb von @media-Blöcken (Paket 9: Handy).
+    """
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    if media:
+        css = "\n".join(inhalt for _, inhalt in re.findall(MEDIA_BLOCK, css))
+    else:
+        css = re.sub(MEDIA_BLOCK, "", css)
     regeln = []
     for selektor, block in re.findall(r"([^{}]*)\{([^{}]*)\}", css):
         decl = {}
@@ -505,6 +516,23 @@ class Mobil(SeitenTest):
                         or (attrs.get("id") and selektor_erwaehnt(s, "#" + attrs["id"]))):
                     gefunden = True
         self.assertTrue(gefunden, "Tabelle steckt in keinem Container mit overflow-x: auto")
+
+    def test_handy_tabelle_passt_in_die_breite(self):
+        """Paket 9: Auf schmalen Bildschirmen dürfen Zellen umbrechen, damit die
+        Tabelle ohne Scrollen in die Breite passt; das Grundlayout bleibt nowrap."""
+        css = "\n".join(self.p.css)
+        bedingungen = [b for b, _ in re.findall(MEDIA_BLOCK, re.sub(r"/\*.*?\*/", "", css, flags=re.S))]
+        self.assertTrue(any(re.search(r"max-width\s*:\s*\d+px", b) for b in bedingungen), bedingungen)
+        handy = css_regeln(css, media=True)
+        umbruch = [s for s, d in handy if d.get("white-space") == "normal"
+                   and selektor_trifft_tag(s, "td") and selektor_erwaehnt(s, ".tabelle")]
+        self.assertTrue(umbruch, "keine Handy-Regel white-space: normal für .tabelle td")
+        self.assertTrue([1 for s, d in handy if selektor_trifft_tag(s, "td")
+                         and d.get("hyphens") == "auto"], "Handy-Zellen ohne Silbentrennung")
+        # Rahmen bleiben auch auf dem Handy voll: keine Handy-Regel nimmt sie weg
+        for s, d in handy:
+            for k, v in d.items():
+                self.assertFalse(k.startswith("border"), f"Handy-Regel ändert Rahmen: {s} {k}: {v}")
 
     def test_kein_umbruch_in_tabelle(self):
         treffer = [s for s, d in self.regeln

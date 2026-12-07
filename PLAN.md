@@ -158,6 +158,17 @@ Abnahmekriterien:
 - [x] Browser-Titel "moins.rezepte – Rezepte, weniger schwer"; Untertitel, Liste und Hinweis bleiben.
 - [x] Screenshot bei 1000 px und 375 px (iframe) geprüft.
 
+## Paket 9: Tabelle auf dem Handy
+
+Wunsch von Michi (7.12.): Auf dem Handy ist das Diagramm zu breit und schlecht lesbar.
+
+Lösung: Unter 640 px Breite dürfen Zutaten, Vorbereitung und waagrechte Schritte umbrechen (mit Silbentrennung), die Schrift ist etwas kleiner (87,5 %), die Abstände sind enger. Die Tabelle passt so ohne seitliches Scrollen auf den Bildschirm. Das Grundlayout (Desktop) bleibt unverändert; der Scroll-Container bleibt als Reserve für sehr breite Rezepte.
+
+Abnahmekriterien:
+- [x] `@media (max-width: 640px)` in `rezeptgraph/seite.py`: `.tabelle td` mit `white-space: normal` und Silbentrennung; Rahmen unverändert.
+- [x] Grundlayout außerhalb von `@media` weiterhin ohne Umbruch (bestehende Tests).
+- [x] Screenshots bei 375 px: Karottenkuchen und Brownies passen in die Breite, Linien schließen sauber.
+
 ## Entscheidungen (Stopp 1, 22.10.)
 
 - `gh` wird installiert, Pages per `gh` aktivieren.

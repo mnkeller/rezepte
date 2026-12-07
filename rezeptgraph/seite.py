@@ -39,6 +39,16 @@ td.senkrecht { padding: .3rem .2rem; }
   overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
 .quelle { font-size: .9rem; word-break: break-all; }
 .quelle a { color: #111; text-decoration: underline; }
+/* Handy: Tabelle passt in die Breite, Zutaten und waagrechte Schritte brechen um */
+@media (max-width: 640px) {
+  html { font-size: 87.5%; }
+  body { padding: .75rem; }
+  .tabelle table, .tabelle td { white-space: normal; }
+  .tabelle td { padding: .3rem .35rem; overflow-wrap: break-word;
+    hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4; }
+  .tabelle td.senkrecht { padding: .3rem .1rem; }
+}
 """
 
 # Angenommene Höhe einer Tabellenzeile in rem: Padding .3rem oben und unten,

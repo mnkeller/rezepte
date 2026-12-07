@@ -26,6 +26,7 @@ Rezeptseiten im Stil von "Cooking for Engineers" aus einer JSON-Beschreibung pro
 ## Look
 
 - Das Aussehen aller Seiten steht allein in `rezeptgraph/seite.py` (gemeinsame Basis plus Startseite/Rezeptseite): weiß/schwarz, Plus Jakarta Sans mit Systemschrift-Fallback, Tabellenlinien schwarz (Zellen 3px, außen 4px), Zurück-Button oben auf jeder Rezeptseite.
+- Handy (unter 640 px): Zellen brechen um und die Schrift ist kleiner, damit die Tabelle ohne seitliches Scrollen passt (`@media` in `seite.py`, PLAN Paket 9).
 - Neue Rezepte sind nur JSON (`rezepte/*.json`, ohne Style-Felder) und bekommen den Look automatisch über `build.py`.
 - `docs/` wird nie von Hand geändert (erzeugt).
 - Änderungen am Look werden immer in `seite.py` gemacht, mit Tests (`tests/test_seite.py`, `tests/test_rezepte.py`), und gelten für alle Seiten.
